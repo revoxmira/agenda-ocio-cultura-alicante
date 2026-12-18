@@ -121,16 +121,18 @@ footer{color:var(--mut);font-size:.88rem;line-height:1.55;padding:14px 0 46px;bo
   <h3><i>1</i> Cuándo</h3>
   <div class="fila" id="filaCuando"></div>
   <div class="fechas">
-   <div class="rango">
-    <span class="rango-ico">📅</span>
-    <label class="rango-campo"><span>Desde</span><input type="date" id="fechaDesde"></label>
-    <span class="rango-flecha">→</span>
-    <label class="rango-campo"><span>Hasta</span><input type="date" id="fechaHasta"></label>
-    <button class="rango-x" id="bLimpiarFechas" title="Borrar fechas" hidden>✕</button>
-   </div>
-   <div class="acciones" id="fechasAcciones" hidden>
-    <span class="resumen" id="fechasResumen"></span>
-    <button class="chip" id="bSoloDia" hidden></button>
+   <div class="cal">
+    <div class="cal-cab">
+     <button class="cal-nav" id="calPrev" title="Mes anterior">‹</button>
+     <div class="cal-mes" id="calMes"></div>
+     <button class="cal-nav" id="calNext" title="Mes siguiente">›</button>
+    </div>
+    <div class="cal-dias"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-pie">
+     <span class="resumen" id="fechasResumen">Toca un día, o dos para buscar en un intervalo.</span>
+     <button class="chip" id="bLimpiarFechas" hidden>✕ Borrar</button>
+    </div>
    </div>
   </div>
    <div class="acciones" id="fechasAcciones" hidden>
@@ -316,47 +318,78 @@ function fechaCorta(iso){
  const d=new Date(iso+'T12:00:00');
  return d.getDate()+' '+mesesCorto[d.getMonth()]+' '+d.getFullYear();
 }
+function isoDe(d){
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+let calCursor=new Date();calCursor.setDate(1);
+function diasConPlanes(){
+ const s=new Set();
+ vivos().filter(e=>vista==='conciertos'?esConcierto(e):!esConcierto(e))
+  .forEach(e=>{s.add(e.date);if(e.endDate)s.add(e.endDate)});
+ return s;
+}
+function pintarCalendario(){
+ const y=calCursor.getFullYear(), m=calCursor.getMonth();
+ document.getElementById('calMes').textContent=meses[m]+' de '+y;
+ const primero=new Date(y,m,1);
+ const desplazamiento=(primero.getDay()+6)%7;
+ const inicio=new Date(y,m,1-desplazamiento);
+ const conPlanes=diasConPlanes();
+ const hoyIso=isoDe(hoy0());
+ const grid=document.getElementById('calGrid');grid.innerHTML='';
+ for(let i=0;i<42;i++){
+  const d=new Date(inicio.getTime()+i*86400000);
+  const iso=isoDe(d);
+  const b=document.createElement('button');
+  b.className='cal-dia'
+   +(d.getMonth()!==m?' fuera':'')
+   +(iso===hoyIso?' hoy':'')
+   +((iso===fechaDesde||iso===fechaHasta)?' sel':'')
+   +((fechaDesde&&fechaHasta&&iso>fechaDesde&&iso<fechaHasta)?' rango':'');
+  b.innerHTML=d.getDate()+(conPlanes.has(iso)?'<span class="punto"></span>':'');
+  b.onclick=()=>tocarDia(iso);
+  grid.appendChild(b);
+  if(i>=34&&d.getMonth()!==m&&d.getDay()===0)break;
+ }
+}
+function tocarDia(iso){
+ if(!fechaDesde||(fechaDesde&&fechaHasta)){
+  fechaDesde=iso;fechaHasta='';
+ }else if(iso<fechaDesde){
+  fechaHasta=fechaDesde;fechaDesde=iso;
+ }else{
+  fechaHasta=iso;
+ }
+ fechasCambiadas();
+}
 function fechasCambiadas(){
- fechaDesde=document.getElementById('fechaDesde').value;
- fechaHasta=document.getElementById('fechaHasta').value;
- if(fechaDesde&&fechaHasta&&fechaHasta<fechaDesde){
-  fechaHasta=fechaDesde;document.getElementById('fechaHasta').value=fechaHasta;
- }
- const hay=!!(fechaDesde||fechaHasta);
- document.getElementById('fechasAcciones').hidden=!hay;
+ const hay=!!fechaDesde;
  document.getElementById('bLimpiarFechas').hidden=!hay;
- if(hay){
+ const res=document.getElementById('fechasResumen');
+ if(!hay){
+  res.textContent='Toca un día, o dos para buscar en un intervalo.';
+ }else{
   let ev=vivos().filter(e=>vista==='conciertos'?esConcierto(e):!esConcierto(e));
-  if(fechaDesde)ev=ev.filter(e=>(e.endDate||e.date)>=fechaDesde);
+  ev=ev.filter(e=>(e.endDate||e.date)>=fechaDesde);
   if(fechaHasta)ev=ev.filter(e=>e.date<=fechaHasta);
-  let txt;
-  if(fechaDesde&&fechaHasta&&fechaDesde!==fechaHasta)
-   txt='Del <b>'+fechaCorta(fechaDesde)+'</b> al <b>'+fechaCorta(fechaHasta)+'</b>: <b>'+ev.length+' planes</b>';
-  else if(fechaDesde&&fechaHasta)
-   txt='El <b>'+fechaCorta(fechaDesde)+'</b>: <b>'+ev.length+' planes</b>';
-  else if(fechaDesde)
-   txt='Desde el <b>'+fechaCorta(fechaDesde)+'</b>: <b>'+ev.length+' planes</b>';
+  if(fechaHasta&&fechaHasta!==fechaDesde)
+   res.innerHTML='Del <b>'+fechaCorta(fechaDesde)+'</b> al <b>'+fechaCorta(fechaHasta)+'</b>: <b>'+ev.length+' planes</b>';
+  else if(fechaHasta)
+   res.innerHTML='El <b>'+fechaCorta(fechaDesde)+'</b>: <b>'+ev.length+' planes</b>';
   else
-   txt='Hasta el <b>'+fechaCorta(fechaHasta)+'</b>: <b>'+ev.length+' planes</b>';
-  document.getElementById('fechasResumen').innerHTML=txt;
-  const solo=document.getElementById('bSoloDia');
-  if(fechaDesde&&fechaHasta!==fechaDesde){
-   solo.hidden=false;
-   solo.textContent='Solo el '+fechaCorta(fechaDesde);
-  }else solo.hidden=true;
+   res.innerHTML='Desde el <b>'+fechaCorta(fechaDesde)+'</b>: <b>'+ev.length+' planes</b> · toca otro día para cerrar el intervalo';
  }
+ pintarCalendario();
  render();
 }
-document.getElementById('fechaDesde').onchange=fechasCambiadas;
-document.getElementById('fechaHasta').onchange=fechasCambiadas;
-document.getElementById('bSoloDia').onclick=()=>{
- document.getElementById('fechaHasta').value=document.getElementById('fechaDesde').value;
- fechasCambiadas();
+document.getElementById('calPrev').onclick=()=>{
+ calCursor.setMonth(calCursor.getMonth()-1);pintarCalendario();
+};
+document.getElementById('calNext').onclick=()=>{
+ calCursor.setMonth(calCursor.getMonth()+1);pintarCalendario();
 };
 document.getElementById('bLimpiarFechas').onclick=()=>{
- document.getElementById('fechaDesde').value='';
- document.getElementById('fechaHasta').value='';
- fechasCambiadas();
+ fechaDesde='';fechaHasta='';fechasCambiadas();
 };
 document.getElementById('busca').oninput=render;
 document.getElementById('selPueblo').onchange=render;

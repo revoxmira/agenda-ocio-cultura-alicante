@@ -120,6 +120,11 @@ footer{color:var(--mut);font-size:.88rem;line-height:1.55;padding:14px 0 46px;bo
  <div class="paso">
   <h3><i>1</i> Cuándo</h3>
   <div class="fila" id="filaCuando"></div>
+  <div class="fechas">
+   <label for="fechaDesde">📅 Desde</label><input type="date" id="fechaDesde">
+   <label for="fechaHasta">hasta</label><input type="date" id="fechaHasta">
+   <button class="chip" id="bLimpiarFechas" hidden>✕ Quitar fechas</button>
+  </div>
  </div>
  <div class="paso">
   <h3><i>2</i> Dónde y qué</h3>
@@ -144,7 +149,7 @@ footer{color:var(--mut);font-size:.88rem;line-height:1.55;padding:14px 0 46px;bo
 </div>
 
 <script>
-let eventos=[], vista='conciertos', cuando='todo', soloFav=false, soloLocales=false, soloGratis=false;
+let eventos=[], vista='conciertos', cuando='todo', soloFav=false, soloLocales=false, soloGratis=false, fechaDesde='', fechaHasta='';
 const favs=new Set(JSON.parse(localStorage.getItem('agendaFavs')||'[]'));
 const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const mesesCorto=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -215,6 +220,8 @@ function render(){
  const pueblo=document.getElementById('selPueblo').value;
  let ev=vivos().filter(e=>vista==='conciertos'?esConcierto(e):!esConcierto(e));
  ev=ev.filter(e=>enPeriodo(e,cuando));
+ if(fechaDesde)ev=ev.filter(e=>(e.endDate||e.date)>=fechaDesde);
+ if(fechaHasta)ev=ev.filter(e=>e.date<=fechaHasta);
  if(soloLocales)ev=ev.filter(esLocal);
  if(soloFav)ev=ev.filter(e=>favs.has(e.key));
  if(soloGratis)ev=ev.filter(esGratis);
@@ -291,6 +298,22 @@ document.getElementById('bOtros').onclick=()=>setVista('otros');
 document.getElementById('bLocales').onclick=e=>{soloLocales=!soloLocales;e.currentTarget.classList.toggle('on',soloLocales);render()};
 document.getElementById('bFav').onclick=e=>{soloFav=!soloFav;e.currentTarget.classList.toggle('on',soloFav);render()};
 document.getElementById('bGratis').onclick=e=>{soloGratis=!soloGratis;e.currentTarget.classList.toggle('on',soloGratis);render()};
+function fechasCambiadas(){
+ fechaDesde=document.getElementById('fechaDesde').value;
+ fechaHasta=document.getElementById('fechaHasta').value;
+ if(fechaDesde&&fechaHasta&&fechaHasta<fechaDesde){
+  fechaHasta=fechaDesde;document.getElementById('fechaHasta').value=fechaHasta;
+ }
+ document.getElementById('bLimpiarFechas').hidden=!(fechaDesde||fechaHasta);
+ render();
+}
+document.getElementById('fechaDesde').onchange=fechasCambiadas;
+document.getElementById('fechaHasta').onchange=fechasCambiadas;
+document.getElementById('bLimpiarFechas').onclick=()=>{
+ document.getElementById('fechaDesde').value='';
+ document.getElementById('fechaHasta').value='';
+ fechasCambiadas();
+};
 document.getElementById('busca').oninput=render;
 document.getElementById('selPueblo').onchange=render;
 

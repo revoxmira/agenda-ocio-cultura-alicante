@@ -5,101 +5,213 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenda de ocio y cultura de Alicante y provincia</title>
 <meta name="apple-mobile-web-app-title" content="Agenda Alicante">
+<meta name="theme-color" content="#0b0e1a">
 <style>
-:root{--bg:#0f1220;--card:#1a1e33;--txt:#f2f3fa;--mut:#a7abc4;--acc:#ffb347;--red:#e30613}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
-header{padding:20px 16px 8px;max-width:900px;margin:auto}
-h1{font-size:1.5rem;margin:0 0 4px}.sub{color:var(--mut);font-size:.9rem}
-.controls{max-width:900px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:var(--bg);z-index:5}
-button,select,input{background:var(--card);color:var(--txt);border:1px solid #333a5e;border-radius:999px;padding:8px 14px;font-size:.95rem}
-button.on{background:var(--acc);color:#1a1200;border-color:var(--acc);font-weight:700}
-input{flex:1;min-width:140px;border-radius:12px}
-main{max-width:900px;margin:auto;padding:8px 16px 40px}
-h2{color:var(--acc);text-transform:capitalize;margin:26px 0 10px;font-size:1.15rem}
-.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 10px}
-.fecha{color:var(--acc);font-weight:700;font-size:.9rem}
-.titulo{font-size:1.05rem;font-weight:700;margin:2px 0}
-.meta{color:var(--mut);font-size:.9rem}
-.desc{font-size:.93rem;margin-top:6px}
-.tag{display:inline-block;background:#2a3054;border-radius:999px;padding:2px 9px;font-size:.78rem;margin-left:6px;color:var(--mut)}
-.links{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
-a.btn{text-decoration:none;background:#2a3054;color:var(--txt);border-radius:999px;padding:7px 13px;font-size:.88rem}
-a.yt{background:var(--red);color:#fff;font-weight:700}
-.fav{cursor:pointer}
-footer{max-width:900px;margin:auto;padding:0 16px 30px;color:var(--mut);font-size:.85rem}
+:root{
+ --bg:#0b0e1a;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.08);
+ --txt:#f5f6fc;--mut:#a9aec9;--line:rgba(255,255,255,.09);
+ --acc:#ffb347;--acc2:#ff5e7a;--cyan:#3fd6c5;--red:#ff0033;
+ --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);
+ background-image:radial-gradient(900px 480px at 15% -10%,rgba(255,94,122,.20),transparent 60%),
+ radial-gradient(900px 520px at 90% -15%,rgba(63,214,197,.16),transparent 60%),
+ radial-gradient(700px 500px at 50% 110%,rgba(255,179,71,.10),transparent 60%);
+ background-attachment:fixed;min-height:100vh}
+.wrap{max-width:1080px;margin:auto;padding:0 18px}
+header{padding:44px 0 10px}
+.kicker{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;color:var(--cyan);font-weight:700}
+h1{font-size:clamp(1.9rem,5.2vw,3.1rem);line-height:1.05;margin:10px 0 10px;font-weight:850;letter-spacing:-.02em}
+h1 .grad{background:linear-gradient(92deg,var(--acc),var(--acc2) 55%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:1rem;max-width:640px;line-height:1.5}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 6px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 16px;backdrop-filter:blur(8px)}
+.stat b{font-size:1.25rem;display:block}
+.stat span{color:var(--mut);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.controls{position:sticky;top:12px;z-index:10;margin:18px 0 8px;background:rgba(13,16,32,.78);backdrop-filter:blur(14px);
+ border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-wrap:wrap;gap:9px;align-items:center;
+ box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.tabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+.tabs button{border:0;background:transparent;color:var(--mut);padding:9px 16px;border-radius:999px;font-size:.95rem;font-weight:650;cursor:pointer;transition:.18s}
+.tabs button.on{background:linear-gradient(92deg,var(--acc),var(--acc2));color:#190b10}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:9px 15px;border-radius:999px;font-size:.92rem;cursor:pointer;transition:.18s}
+.chip:hover{background:var(--panel2)}
+.chip.on{background:var(--cyan);color:#04231f;border-color:var(--cyan);font-weight:700}
+select,input[type=search]{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:10px 15px;font-size:.95rem;outline:none}
+select:focus,input[type=search]:focus{border-color:var(--cyan)}
+input[type=search]{flex:1;min-width:170px}
+select option{background:#151936}
+main{padding:10px 0 30px}
+h2{margin:34px 0 14px;font-size:1.3rem;letter-spacing:-.01em;text-transform:capitalize;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+h2 .n{font-size:.8rem;color:var(--mut);background:var(--panel);border:1px solid var(--line);padding:3px 10px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(315px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);
+ padding:18px;display:flex;flex-direction:column;gap:8px;transition:transform .18s,border-color .18s}
+.card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.22)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.fecha{display:flex;align-items:center;gap:11px}
+.dia{background:linear-gradient(150deg,var(--acc),var(--acc2));color:#1c0b12;border-radius:14px;min-width:52px;text-align:center;padding:6px 4px;line-height:1.05}
+.dia b{font-size:1.35rem;display:block}
+.dia span{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;font-weight:800}
+.cuando{font-size:.9rem;color:var(--txt);font-weight:650;text-transform:capitalize}
+.hora{font-size:.85rem;color:var(--mut)}
+.fav{border:0;background:var(--panel);border:1px solid var(--line);color:var(--mut);width:38px;height:38px;border-radius:50%;
+ font-size:1.05rem;cursor:pointer;flex:none;transition:.18s}
+.fav.on{color:#1c0b12;background:var(--acc);border-color:var(--acc)}
+.titulo{font-size:1.12rem;font-weight:780;line-height:1.25;letter-spacing:-.01em}
+.meta{color:var(--mut);font-size:.92rem;line-height:1.45}
+.meta .pueblo{color:var(--cyan);font-weight:700}
+.desc{font-size:.93rem;line-height:1.5;color:#d8dbec}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.74rem;font-weight:700;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+.tag.local{color:var(--acc);border-color:rgba(255,179,71,.45)}
+.tag.precio{color:var(--cyan);border-color:rgba(63,214,197,.4)}
+.links{margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+a.btn{text-decoration:none;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+ border-radius:999px;padding:9px 15px;font-size:.9rem;font-weight:650;transition:.18s}
+a.btn:hover{border-color:rgba(255,255,255,.35)}
+a.yt{background:var(--red);border-color:var(--red);color:#fff}
+.vacio{text-align:center;color:var(--mut);padding:50px 10px;font-size:1.05rem}
+footer{color:var(--mut);font-size:.88rem;line-height:1.55;padding:10px 0 44px;border-top:1px solid var(--line);margin-top:20px}
+@media(max-width:560px){.tabs{width:100%}.tabs button{flex:1;padding:9px 6px}select{flex:1}}
 </style>
 </head>
 <body>
+<div class="wrap">
 <header>
-<h1>Agenda de ocio y cultura de Alicante y provincia</h1>
-<div class="sub" id="sub">Cargando eventos…</div>
+ <div class="kicker">Alicante y provincia · 141 pueblos</div>
+ <h1>Agenda de ocio y cultura<br><span class="grad">de Alicante y provincia</span></h1>
+ <p class="sub">Conciertos de todo tipo —también en locales y salas pequeñas— y otros actos culturales, con la mayor antelación que publican las webs y enlace directo a la fuente y a YouTube.</p>
+ <div class="stats" id="stats"></div>
 </header>
+
 <div class="controls">
-<button id="bConciertos" class="on">Conciertos</button>
-<button id="bOtros">Otros actos</button>
-<button id="bTodos">Todo</button>
-<button id="bFav">★ Me interesa</button>
-<select id="selPueblo"><option value="">Todos los pueblos</option></select>
-<input id="busca" type="search" placeholder="Buscar artista, evento, pueblo…">
+ <div class="tabs">
+  <button id="bConciertos" class="on">🎵 Conciertos</button>
+  <button id="bOtros">🎭 Otros actos</button>
+  <button id="bTodos">Todo</button>
+ </div>
+ <button class="chip" id="bLocales">🍻 Locales y salas pequeñas</button>
+ <button class="chip" id="bFav">★ Me interesa</button>
+ <select id="selPueblo"><option value="">📍 Todos los pueblos</option></select>
+ <input id="busca" type="search" placeholder="Buscar artista, evento, pueblo…">
 </div>
-<main id="lista"></main>
-<footer>Agenda actualizada a diario buscando en las webs que publican cada evento. Comprueba siempre fecha, hora y entradas en el enlace de la fuente.</footer>
+
+<main id="lista"><p class="vacio">Cargando la agenda…</p></main>
+
+<footer>Agenda actualizada a diario buscando en las webs que publican cada evento. Comprueba siempre fecha, hora y entradas en el enlace de la fuente antes de ir.</footer>
+</div>
+
 <script>
-let eventos=[], vista='conciertos', soloFav=false;
+let eventos=[], vista='conciertos', soloFav=false, soloLocales=false;
 const favs=new Set(JSON.parse(localStorage.getItem('agendaFavs')||'[]'));
 const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const mesesCorto=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function esConcierto(e){return e.category==='musica'||e.category==='festival'}
-function fechaTxt(e){const d=new Date(e.date+'T12:00:00');let t=dias[d.getDay()]+' '+d.getDate()+' de '+meses[d.getMonth()];
- if(e.endDate&&e.endDate!==e.date){const f=new Date(e.endDate+'T12:00:00');t+=' – '+f.getDate()+' de '+meses[f.getMonth()]}
- return t+(e.timeText?' · '+e.timeText:'')}
+const esConcierto=e=>e.category==='musica'||e.category==='festival';
+const esLocal=e=>e.venueKind==='local'||e.venueKind==='sala_pequena';
+const catTxt={musica:'Música',festival:'Festival',teatro:'Teatro',danza:'Danza',exposicion:'Exposición',cine:'Cine',otro:'Acto cultural'};
+
+function cuandoTxt(e){
+ const d=new Date(e.date+'T12:00:00');
+ let t=dias[d.getDay()]+' '+d.getDate()+' de '+meses[d.getMonth()];
+ if(e.endDate&&e.endDate!==e.date){const f=new Date(e.endDate+'T12:00:00');
+  t='del '+d.getDate()+' de '+meses[d.getMonth()]+' al '+f.getDate()+' de '+meses[f.getMonth()]}
+ return t;
+}
+
 function render(){
- const q=document.getElementById('busca').value.toLowerCase(), pueblo=document.getElementById('selPueblo').value;
+ const q=document.getElementById('busca').value.toLowerCase().trim();
+ const pueblo=document.getElementById('selPueblo').value;
  const hoy=new Date();hoy.setHours(0,0,0,0);
  let ev=eventos.filter(e=>new Date((e.endDate||e.date)+'T23:59:59')>=hoy);
- if(vista==='conciertos')ev=ev.filter(esConcierto); else if(vista==='otros')ev=ev.filter(e=>!esConcierto(e));
+ if(vista==='conciertos')ev=ev.filter(esConcierto);
+ else if(vista==='otros')ev=ev.filter(e=>!esConcierto(e));
+ if(soloLocales)ev=ev.filter(esLocal);
  if(soloFav)ev=ev.filter(e=>favs.has(e.key));
  if(pueblo)ev=ev.filter(e=>e.city===pueblo);
  if(q)ev=ev.filter(e=>JSON.stringify(e).toLowerCase().includes(q));
  ev.sort((a,b)=>a.date.localeCompare(b.date));
+
  const lista=document.getElementById('lista');lista.innerHTML='';
- if(!ev.length){lista.innerHTML='<p class="meta">No hay planes con esos filtros todavía.</p>';return}
- let mesActual='';
+ if(!ev.length){lista.innerHTML='<p class="vacio">No hay planes con esos filtros todavía.<br>Prueba con otro pueblo o quita algún filtro.</p>';return}
+
+ let mesActual='', grid=null;
  for(const e of ev){
   const d=new Date(e.date+'T12:00:00'), mes=meses[d.getMonth()]+' de '+d.getFullYear();
-  if(mes!==mesActual){mesActual=mes;const h=document.createElement('h2');h.textContent=mes;lista.appendChild(h)}
-  const c=document.createElement('div');c.className='card';
-  const tag=e.venueKind==='local'?'Local':e.venueKind==='sala_pequena'?'Sala pequeña':'';
-  c.innerHTML='<div class="fecha">'+esc(fechaTxt(e))+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'
+  if(mes!==mesActual){
+   mesActual=mes;
+   const n=ev.filter(x=>{const y=new Date(x.date+'T12:00:00');return meses[y.getMonth()]+' de '+y.getFullYear()===mes}).length;
+   const h=document.createElement('h2');
+   h.innerHTML=esc(mes)+' <span class="n">'+n+' planes</span>';
+   lista.appendChild(h);
+   grid=document.createElement('div');grid.className='grid';lista.appendChild(grid);
+  }
+  const c=document.createElement('article');c.className='card';
+  const tagLocal=e.venueKind==='local'?'🍻 Local':e.venueKind==='sala_pequena'?'🎸 Sala pequeña':'';
+  c.innerHTML=
+   '<div class="top"><div class="fecha">'
+   +'<div class="dia"><b>'+d.getDate()+'</b><span>'+mesesCorto[d.getMonth()]+'</span></div>'
+   +'<div><div class="cuando">'+esc(cuandoTxt(e))+'</div>'
+   +(e.timeText?'<div class="hora">🕐 '+esc(e.timeText)+'</div>':'')+'</div></div>'
+   +'<button class="fav'+(favs.has(e.key)?' on':'')+'" data-key="'+esc(e.key)+'" title="Me interesa">★</button></div>'
    +'<div class="titulo">'+esc(e.title)+'</div>'
-   +'<div class="meta">'+esc(e.city)+(e.venue?' · '+esc(e.venue):'')+(e.priceText?' · '+esc(e.priceText):'')+'</div>'
+   +'<div class="meta"><span class="pueblo">📍 '+esc(e.city)+'</span>'+(e.venue?' · '+esc(e.venue):'')+'</div>'
    +(e.description?'<div class="desc">'+esc(e.description)+'</div>':'')
+   +'<div class="tags"><span class="tag">'+esc(catTxt[e.category]||'Acto cultural')+'</span>'
+   +(tagLocal?'<span class="tag local">'+tagLocal+'</span>':'')
+   +(e.priceText?'<span class="tag precio">'+esc(e.priceText)+'</span>':'')+'</div>'
    +'<div class="links">'
-   +(e.sourceUrl?'<a class="btn" target="_blank" rel="noopener" href="'+esc(e.sourceUrl)+'">Web que lo publica'+(e.sourceName?' ('+esc(e.sourceName)+')':'')+'</a>':'')
+   +(e.sourceUrl?'<a class="btn" target="_blank" rel="noopener" href="'+esc(e.sourceUrl)+'">Web que lo publica ↗</a>':'')
    +(e.youtubeUrl?'<a class="btn yt" target="_blank" rel="noopener" href="'+esc(e.youtubeUrl)+'">▶ YouTube</a>':'')
-   +'<button class="fav" data-key="'+esc(e.key)+'">'+(favs.has(e.key)?'★ Me interesa':'☆ Me interesa')+'</button></div>';
-  lista.appendChild(c);
+   +'</div>';
+  grid.appendChild(c);
  }
- lista.querySelectorAll('.fav').forEach(b=>b.onclick=()=>{const k=b.dataset.key;
+ lista.querySelectorAll('.fav').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.key;
   favs.has(k)?favs.delete(k):favs.add(k);
-  localStorage.setItem('agendaFavs',JSON.stringify([...favs]));render()});
+  localStorage.setItem('agendaFavs',JSON.stringify([...favs]));
+  render();
+ });
 }
-function setVista(v){vista=v;['Conciertos','Otros','Todos'].forEach(n=>document.getElementById('b'+n).classList.toggle('on',n.toLowerCase()===v));render()}
+
+function setVista(v){
+ vista=v;
+ document.getElementById('bConciertos').classList.toggle('on',v==='conciertos');
+ document.getElementById('bOtros').classList.toggle('on',v==='otros');
+ document.getElementById('bTodos').classList.toggle('on',v==='todos');
+ render();
+}
 document.getElementById('bConciertos').onclick=()=>setVista('conciertos');
 document.getElementById('bOtros').onclick=()=>setVista('otros');
 document.getElementById('bTodos').onclick=()=>setVista('todos');
-document.getElementById('bFav').onclick=e=>{soloFav=!soloFav;e.target.classList.toggle('on',soloFav);render()};
+document.getElementById('bLocales').onclick=e=>{soloLocales=!soloLocales;e.currentTarget.classList.toggle('on',soloLocales);render()};
+document.getElementById('bFav').onclick=e=>{soloFav=!soloFav;e.currentTarget.classList.toggle('on',soloFav);render()};
 document.getElementById('busca').oninput=render;
 document.getElementById('selPueblo').onchange=render;
+
 fetch('eventos.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  eventos=d.eventos||[];
- document.getElementById('sub').textContent=eventos.length+' planes en la provincia · actualizado el '+d.actualizado;
- const pueblos=[...new Set(eventos.map(e=>e.city))].sort((a,b)=>a.localeCompare(b,'es'));
+ const hoy=new Date();hoy.setHours(0,0,0,0);
+ const vivos=eventos.filter(e=>new Date((e.endDate||e.date)+'T23:59:59')>=hoy);
+ const conciertos=vivos.filter(esConcierto).length;
+ const pueblos=new Set(vivos.map(e=>e.city)).size;
+ document.getElementById('stats').innerHTML=
+  '<div class="stat"><b>'+vivos.length+'</b><span>planes</span></div>'
+  +'<div class="stat"><b>'+conciertos+'</b><span>conciertos</span></div>'
+  +'<div class="stat"><b>'+pueblos+'</b><span>pueblos con planes</span></div>'
+  +'<div class="stat"><b>'+esc(d.actualizado||'')+'</b><span>actualizado</span></div>';
  const sel=document.getElementById('selPueblo');
- pueblos.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;sel.appendChild(o)});
+ [...new Set(eventos.map(e=>e.city))].sort((a,b)=>a.localeCompare(b,'es'))
+  .forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;sel.appendChild(o)});
  render();
-}).catch(()=>{document.getElementById('sub').textContent='No se han podido cargar los eventos.'});
+}).catch(()=>{
+ document.getElementById('lista').innerHTML='<p class="vacio">No se han podido cargar los eventos. Recarga la página en un momento.</p>';
+});
 </script>
 </body>
 </html>

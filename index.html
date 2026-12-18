@@ -121,11 +121,13 @@ footer{color:var(--mut);font-size:.88rem;line-height:1.55;padding:14px 0 46px;bo
   <h3><i>1</i> Cuándo</h3>
   <div class="fila" id="filaCuando"></div>
   <div class="fechas">
-   <p class="tit">📅 O elige tus fechas</p>
-   <div class="campos">
-    <div class="campo"><label for="fechaDesde">Desde</label><input type="date" id="fechaDesde"></div>
-    <div class="campo"><label for="fechaHasta">Hasta</label><input type="date" id="fechaHasta"></div>
+   <p class="tit">🗓️ O elige una semana</p>
+   <div class="semanas" id="semanas"></div>
+   <div class="acciones" id="semanaAcciones" hidden>
+    <span class="resumen" id="semanaResumen"></span>
+    <button class="chip" id="bQuitarSemana">✕ Quitar semana</button>
    </div>
+  </div>
    <div class="acciones" id="fechasAcciones" hidden>
     <span class="resumen" id="fechasResumen"></span>
     <button class="chip" id="bSoloDia" hidden></button>
@@ -156,7 +158,7 @@ footer{color:var(--mut);font-size:.88rem;line-height:1.55;padding:14px 0 46px;bo
 </div>
 
 <script>
-let eventos=[], vista='conciertos', cuando='todo', soloFav=false, soloLocales=false, soloGratis=false, fechaDesde='', fechaHasta='';
+let eventos=[], vista='conciertos', cuando='todo', soloFav=false, soloLocales=false, soloGratis=false, semanaSel=null;
 const favs=new Set(JSON.parse(localStorage.getItem('agendaFavs')||'[]'));
 const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const mesesCorto=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -227,8 +229,7 @@ function render(){
  const pueblo=document.getElementById('selPueblo').value;
  let ev=vivos().filter(e=>vista==='conciertos'?esConcierto(e):!esConcierto(e));
  ev=ev.filter(e=>enPeriodo(e,cuando));
- if(fechaDesde)ev=ev.filter(e=>(e.endDate||e.date)>=fechaDesde);
- if(fechaHasta)ev=ev.filter(e=>e.date<=fechaHasta);
+ if(semanaSel)ev=ev.filter(e=>e.date<=semanaSel[1]&&(e.endDate||e.date)>=semanaSel[0]);
  if(soloLocales)ev=ev.filter(esLocal);
  if(soloFav)ev=ev.filter(e=>favs.has(e.key));
  if(soloGratis)ev=ev.filter(esGratis);
@@ -298,58 +299,58 @@ function setVista(v){
  vista=v;
  document.getElementById('bConciertos').classList.toggle('on',v==='conciertos');
  document.getElementById('bOtros').classList.toggle('on',v==='otros');
- pintarCuando();destacado();fechasCambiadas();
+ pintarCuando();pintarSemanas();resumenSemana();destacado();render();
 }
 document.getElementById('bConciertos').onclick=()=>setVista('conciertos');
 document.getElementById('bOtros').onclick=()=>setVista('otros');
 document.getElementById('bLocales').onclick=e=>{soloLocales=!soloLocales;e.currentTarget.classList.toggle('on',soloLocales);render()};
 document.getElementById('bFav').onclick=e=>{soloFav=!soloFav;e.currentTarget.classList.toggle('on',soloFav);render()};
 document.getElementById('bGratis').onclick=e=>{soloGratis=!soloGratis;e.currentTarget.classList.toggle('on',soloGratis);render()};
+function isoDe(d){
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function lunesDe(d){
+ const x=new Date(d);x.setHours(0,0,0,0);
+ const dow=(x.getDay()+6)%7; // lunes=0
+ x.setDate(x.getDate()-dow);
+ return x;
+}
 function fechaCorta(iso){
  const d=new Date(iso+'T12:00:00');
- return d.getDate()+' '+mesesCorto[d.getMonth()]+' '+d.getFullYear();
+ return d.getDate()+' '+mesesCorto[d.getMonth()];
 }
-function fechasCambiadas(){
- fechaDesde=document.getElementById('fechaDesde').value;
- fechaHasta=document.getElementById('fechaHasta').value;
- if(fechaDesde&&fechaHasta&&fechaHasta<fechaDesde){
-  fechaHasta=fechaDesde;document.getElementById('fechaHasta').value=fechaHasta;
+function pintarSemanas(){
+ const cont=document.getElementById('semanas');cont.innerHTML='';
+ const base=vivos().filter(e=>vista==='conciertos'?esConcierto(e):!esConcierto(e));
+ const primerLunes=lunesDe(hoy0());
+ for(let i=0;i<12;i++){
+  const lun=new Date(primerLunes.getTime()+i*7*86400000);
+  const dom=new Date(lun.getTime()+6*86400000);
+  const desde=isoDe(lun), hasta=isoDe(dom);
+  const n=base.filter(e=>e.date<=hasta&&(e.endDate||e.date)>=desde).length;
+  const etiqueta=i===0?'Esta semana':i===1?'Semana que viene':'Semana del '+fechaCorta(desde);
+  const b=document.createElement('button');
+  b.className='semana'+(semanaSel&&semanaSel[0]===desde?' on':'');
+  b.innerHTML='<b>'+etiqueta+'</b><span>'+fechaCorta(desde)+' – '+fechaCorta(hasta)+' · '+n+' planes</span>';
+  b.onclick=()=>{
+   semanaSel=(semanaSel&&semanaSel[0]===desde)?null:[desde,hasta,etiqueta];
+   pintarSemanas();resumenSemana();render();
+  };
+  cont.appendChild(b);
  }
- const acc=document.getElementById('fechasAcciones');
- const hay=!!(fechaDesde||fechaHasta);
- acc.hidden=!hay;
- if(hay){
-  let ev=vivos().filter(e=>vista==='conciertos'?esConcierto(e):!esConcierto(e));
-  if(fechaDesde)ev=ev.filter(e=>(e.endDate||e.date)>=fechaDesde);
-  if(fechaHasta)ev=ev.filter(e=>e.date<=fechaHasta);
-  let txt;
-  if(fechaDesde&&fechaHasta&&fechaDesde!==fechaHasta)
-   txt='Buscando planes del <b>'+fechaCorta(fechaDesde)+'</b> al <b>'+fechaCorta(fechaHasta)+'</b>: <b>'+ev.length+' planes</b>';
-  else if(fechaDesde&&fechaHasta)
-   txt='Buscando planes del <b>'+fechaCorta(fechaDesde)+'</b>: <b>'+ev.length+' planes</b>';
-  else if(fechaDesde)
-   txt='Buscando planes desde el <b>'+fechaCorta(fechaDesde)+'</b>: <b>'+ev.length+' planes</b>';
-  else
-   txt='Buscando planes hasta el <b>'+fechaCorta(fechaHasta)+'</b>: <b>'+ev.length+' planes</b>';
-  document.getElementById('fechasResumen').innerHTML=txt;
-  const solo=document.getElementById('bSoloDia');
-  if(fechaDesde&&fechaHasta!==fechaDesde){
-   solo.hidden=false;
-   solo.textContent='Solo el '+fechaCorta(fechaDesde);
-  }else solo.hidden=true;
- }
- render();
 }
-document.getElementById('bSoloDia').onclick=()=>{
- document.getElementById('fechaHasta').value=document.getElementById('fechaDesde').value;
- fechasCambiadas();
-};
-document.getElementById('fechaDesde').onchange=fechasCambiadas;
-document.getElementById('fechaHasta').onchange=fechasCambiadas;
-document.getElementById('bLimpiarFechas').onclick=()=>{
- document.getElementById('fechaDesde').value='';
- document.getElementById('fechaHasta').value='';
- fechasCambiadas();
+function resumenSemana(){
+ const acc=document.getElementById('semanaAcciones');
+ acc.hidden=!semanaSel;
+ if(semanaSel){
+  const base=vivos().filter(e=>vista==='conciertos'?esConcierto(e):!esConcierto(e))
+   .filter(e=>e.date<=semanaSel[1]&&(e.endDate||e.date)>=semanaSel[0]);
+  document.getElementById('semanaResumen').innerHTML=
+   'Viendo <b>'+semanaSel[2].toLowerCase()+'</b> ('+fechaCorta(semanaSel[0])+' – '+fechaCorta(semanaSel[1])+'): <b>'+base.length+' planes</b>';
+ }
+}
+document.getElementById('bQuitarSemana').onclick=()=>{
+ semanaSel=null;pintarSemanas();resumenSemana();render();
 };
 document.getElementById('busca').oninput=render;
 document.getElementById('selPueblo').onchange=render;
@@ -367,7 +368,7 @@ fetch('eventos.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  const sel=document.getElementById('selPueblo');
  [...new Set(eventos.map(e=>e.city))].sort((a,b)=>a.localeCompare(b,'es'))
   .forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;sel.appendChild(o)});
- pintarCuando();destacado();fechasCambiadas();
+ pintarCuando();pintarSemanas();resumenSemana();destacado();render();
 }).catch(()=>{
  document.getElementById('lista').innerHTML='<p class="vacio">No se han podido cargar los eventos. Recarga la página en un momento.</p>';
 });

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda de ocio y cultura de Alicante y provincia</title>
+<meta name="apple-mobile-web-app-title" content="Agenda Alicante">
+<style>
+:root{--bg:#0f1220;--card:#1a1e33;--txt:#f2f3fa;--mut:#a7abc4;--acc:#ffb347;--red:#e30613}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:20px 16px 8px;max-width:900px;margin:auto}
+h1{font-size:1.5rem;margin:0 0 4px}.sub{color:var(--mut);font-size:.9rem}
+.controls{max-width:900px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:var(--bg);z-index:5}
+button,select,input{background:var(--card);color:var(--txt);border:1px solid #333a5e;border-radius:999px;padding:8px 14px;font-size:.95rem}
+button.on{background:var(--acc);color:#1a1200;border-color:var(--acc);font-weight:700}
+input{flex:1;min-width:140px;border-radius:12px}
+main{max-width:900px;margin:auto;padding:8px 16px 40px}
+h2{color:var(--acc);text-transform:capitalize;margin:26px 0 10px;font-size:1.15rem}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 10px}
+.fecha{color:var(--acc);font-weight:700;font-size:.9rem}
+.titulo{font-size:1.05rem;font-weight:700;margin:2px 0}
+.meta{color:var(--mut);font-size:.9rem}
+.desc{font-size:.93rem;margin-top:6px}
+.tag{display:inline-block;background:#2a3054;border-radius:999px;padding:2px 9px;font-size:.78rem;margin-left:6px;color:var(--mut)}
+.links{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+a.btn{text-decoration:none;background:#2a3054;color:var(--txt);border-radius:999px;padding:7px 13px;font-size:.88rem}
+a.yt{background:var(--red);color:#fff;font-weight:700}
+.fav{cursor:pointer}
+footer{max-width:900px;margin:auto;padding:0 16px 30px;color:var(--mut);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<h1>Agenda de ocio y cultura de Alicante y provincia</h1>
+<div class="sub" id="sub">Cargando eventos…</div>
+</header>
+<div class="controls">
+<button id="bConciertos" class="on">Conciertos</button>
+<button id="bOtros">Otros actos</button>
+<button id="bTodos">Todo</button>
+<button id="bFav">★ Me interesa</button>
+<select id="selPueblo"><option value="">Todos los pueblos</option></select>
+<input id="busca" type="search" placeholder="Buscar artista, evento, pueblo…">
+</div>
+<main id="lista"></main>
+<footer>Agenda actualizada a diario buscando en las webs que publican cada evento. Comprueba siempre fecha, hora y entradas en el enlace de la fuente.</footer>
+<script>
+let eventos=[], vista='conciertos', soloFav=false;
+const favs=new Set(JSON.parse(localStorage.getItem('agendaFavs')||'[]'));
+const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function esConcierto(e){return e.category==='musica'||e.category==='festival'}
+function fechaTxt(e){const d=new Date(e.date+'T12:00:00');let t=dias[d.getDay()]+' '+d.getDate()+' de '+meses[d.getMonth()];
+ if(e.endDate&&e.endDate!==e.date){const f=new Date(e.endDate+'T12:00:00');t+=' – '+f.getDate()+' de '+meses[f.getMonth()]}
+ return t+(e.timeText?' · '+e.timeText:'')}
+function render(){
+ const q=document.getElementById('busca').value.toLowerCase(), pueblo=document.getElementById('selPueblo').value;
+ const hoy=new Date();hoy.setHours(0,0,0,0);
+ let ev=eventos.filter(e=>new Date((e.endDate||e.date)+'T23:59:59')>=hoy);
+ if(vista==='conciertos')ev=ev.filter(esConcierto); else if(vista==='otros')ev=ev.filter(e=>!esConcierto(e));
+ if(soloFav)ev=ev.filter(e=>favs.has(e.key));
+ if(pueblo)ev=ev.filter(e=>e.city===pueblo);
+ if(q)ev=ev.filter(e=>JSON.stringify(e).toLowerCase().includes(q));
+ ev.sort((a,b)=>a.date.localeCompare(b.date));
+ const lista=document.getElementById('lista');lista.innerHTML='';
+ if(!ev.length){lista.innerHTML='<p class="meta">No hay planes con esos filtros todavía.</p>';return}
+ let mesActual='';
+ for(const e of ev){
+  const d=new Date(e.date+'T12:00:00'), mes=meses[d.getMonth()]+' de '+d.getFullYear();
+  if(mes!==mesActual){mesActual=mes;const h=document.createElement('h2');h.textContent=mes;lista.appendChild(h)}
+  const c=document.createElement('div');c.className='card';
+  const tag=e.venueKind==='local'?'Local':e.venueKind==='sala_pequena'?'Sala pequeña':'';
+  c.innerHTML='<div class="fecha">'+esc(fechaTxt(e))+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'
+   +'<div class="titulo">'+esc(e.title)+'</div>'
+   +'<div class="meta">'+esc(e.city)+(e.venue?' · '+esc(e.venue):'')+(e.priceText?' · '+esc(e.priceText):'')+'</div>'
+   +(e.description?'<div class="desc">'+esc(e.description)+'</div>':'')
+   +'<div class="links">'
+   +(e.sourceUrl?'<a class="btn" target="_blank" rel="noopener" href="'+esc(e.sourceUrl)+'">Web que lo publica'+(e.sourceName?' ('+esc(e.sourceName)+')':'')+'</a>':'')
+   +(e.youtubeUrl?'<a class="btn yt" target="_blank" rel="noopener" href="'+esc(e.youtubeUrl)+'">▶ YouTube</a>':'')
+   +'<button class="fav" data-key="'+esc(e.key)+'">'+(favs.has(e.key)?'★ Me interesa':'☆ Me interesa')+'</button></div>';
+  lista.appendChild(c);
+ }
+ lista.querySelectorAll('.fav').forEach(b=>b.onclick=()=>{const k=b.dataset.key;
+  favs.has(k)?favs.delete(k):favs.add(k);
+  localStorage.setItem('agendaFavs',JSON.stringify([...favs]));render()});
+}
+function setVista(v){vista=v;['Conciertos','Otros','Todos'].forEach(n=>document.getElementById('b'+n).classList.toggle('on',n.toLowerCase()===v));render()}
+document.getElementById('bConciertos').onclick=()=>setVista('conciertos');
+document.getElementById('bOtros').onclick=()=>setVista('otros');
+document.getElementById('bTodos').onclick=()=>setVista('todos');
+document.getElementById('bFav').onclick=e=>{soloFav=!soloFav;e.target.classList.toggle('on',soloFav);render()};
+document.getElementById('busca').oninput=render;
+document.getElementById('selPueblo').onchange=render;
+fetch('eventos.json?v='+Date.now()).then(r=>r.json()).then(d=>{
+ eventos=d.eventos||[];
+ document.getElementById('sub').textContent=eventos.length+' planes en la provincia · actualizado el '+d.actualizado;
+ const pueblos=[...new Set(eventos.map(e=>e.city))].sort((a,b)=>a.localeCompare(b,'es'));
+ const sel=document.getElementById('selPueblo');
+ pueblos.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;sel.appendChild(o)});
+ render();
+}).catch(()=>{document.getElementById('sub').textContent='No se han podido cargar los eventos.'});
+</script>
+</body>
+</html>

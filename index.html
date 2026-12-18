@@ -121,9 +121,16 @@ footer{color:var(--mut);font-size:.88rem;line-height:1.55;padding:14px 0 46px;bo
   <h3><i>1</i> Cuándo</h3>
   <div class="fila" id="filaCuando"></div>
   <div class="fechas">
-   <label for="fechaDesde">📅 Desde</label><input type="date" id="fechaDesde">
-   <label for="fechaHasta">hasta</label><input type="date" id="fechaHasta">
-   <button class="chip" id="bLimpiarFechas" hidden>✕ Quitar fechas</button>
+   <p class="tit">📅 O elige tus fechas</p>
+   <div class="campos">
+    <div class="campo"><label for="fechaDesde">Desde</label><input type="date" id="fechaDesde"></div>
+    <div class="campo"><label for="fechaHasta">Hasta</label><input type="date" id="fechaHasta"></div>
+   </div>
+   <div class="acciones" id="fechasAcciones" hidden>
+    <span class="resumen" id="fechasResumen"></span>
+    <button class="chip" id="bSoloDia" hidden></button>
+    <button class="chip" id="bLimpiarFechas">✕ Borrar fechas</button>
+   </div>
   </div>
  </div>
  <div class="paso">
@@ -291,22 +298,52 @@ function setVista(v){
  vista=v;
  document.getElementById('bConciertos').classList.toggle('on',v==='conciertos');
  document.getElementById('bOtros').classList.toggle('on',v==='otros');
- pintarCuando();destacado();render();
+ pintarCuando();destacado();fechasCambiadas();
 }
 document.getElementById('bConciertos').onclick=()=>setVista('conciertos');
 document.getElementById('bOtros').onclick=()=>setVista('otros');
 document.getElementById('bLocales').onclick=e=>{soloLocales=!soloLocales;e.currentTarget.classList.toggle('on',soloLocales);render()};
 document.getElementById('bFav').onclick=e=>{soloFav=!soloFav;e.currentTarget.classList.toggle('on',soloFav);render()};
 document.getElementById('bGratis').onclick=e=>{soloGratis=!soloGratis;e.currentTarget.classList.toggle('on',soloGratis);render()};
+function fechaCorta(iso){
+ const d=new Date(iso+'T12:00:00');
+ return d.getDate()+' '+mesesCorto[d.getMonth()]+' '+d.getFullYear();
+}
 function fechasCambiadas(){
  fechaDesde=document.getElementById('fechaDesde').value;
  fechaHasta=document.getElementById('fechaHasta').value;
  if(fechaDesde&&fechaHasta&&fechaHasta<fechaDesde){
   fechaHasta=fechaDesde;document.getElementById('fechaHasta').value=fechaHasta;
  }
- document.getElementById('bLimpiarFechas').hidden=!(fechaDesde||fechaHasta);
+ const acc=document.getElementById('fechasAcciones');
+ const hay=!!(fechaDesde||fechaHasta);
+ acc.hidden=!hay;
+ if(hay){
+  let ev=vivos().filter(e=>vista==='conciertos'?esConcierto(e):!esConcierto(e));
+  if(fechaDesde)ev=ev.filter(e=>(e.endDate||e.date)>=fechaDesde);
+  if(fechaHasta)ev=ev.filter(e=>e.date<=fechaHasta);
+  let txt;
+  if(fechaDesde&&fechaHasta&&fechaDesde!==fechaHasta)
+   txt='Buscando planes del <b>'+fechaCorta(fechaDesde)+'</b> al <b>'+fechaCorta(fechaHasta)+'</b>: <b>'+ev.length+' planes</b>';
+  else if(fechaDesde&&fechaHasta)
+   txt='Buscando planes del <b>'+fechaCorta(fechaDesde)+'</b>: <b>'+ev.length+' planes</b>';
+  else if(fechaDesde)
+   txt='Buscando planes desde el <b>'+fechaCorta(fechaDesde)+'</b>: <b>'+ev.length+' planes</b>';
+  else
+   txt='Buscando planes hasta el <b>'+fechaCorta(fechaHasta)+'</b>: <b>'+ev.length+' planes</b>';
+  document.getElementById('fechasResumen').innerHTML=txt;
+  const solo=document.getElementById('bSoloDia');
+  if(fechaDesde&&fechaHasta!==fechaDesde){
+   solo.hidden=false;
+   solo.textContent='Solo el '+fechaCorta(fechaDesde);
+  }else solo.hidden=true;
+ }
  render();
 }
+document.getElementById('bSoloDia').onclick=()=>{
+ document.getElementById('fechaHasta').value=document.getElementById('fechaDesde').value;
+ fechasCambiadas();
+};
 document.getElementById('fechaDesde').onchange=fechasCambiadas;
 document.getElementById('fechaHasta').onchange=fechasCambiadas;
 document.getElementById('bLimpiarFechas').onclick=()=>{
@@ -330,7 +367,7 @@ fetch('eventos.json?v='+Date.now()).then(r=>r.json()).then(d=>{
  const sel=document.getElementById('selPueblo');
  [...new Set(eventos.map(e=>e.city))].sort((a,b)=>a.localeCompare(b,'es'))
   .forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;sel.appendChild(o)});
- pintarCuando();destacado();render();
+ pintarCuando();destacado();fechasCambiadas();
 }).catch(()=>{
  document.getElementById('lista').innerHTML='<p class="vacio">No se han podido cargar los eventos. Recarga la página en un momento.</p>';
 });

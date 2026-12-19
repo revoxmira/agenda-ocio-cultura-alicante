@@ -1,0 +1,12 @@
+{
+  "name": "Agenda de ocio y cultura de Alicante y provincia",
+  "short_name": "Agenda Alicante",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#e7efec",
+  "theme_color": "#e7efec",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
